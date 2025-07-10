@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.securepays.ag.core.Bean.TransactionResponseBean;
+import com.securepays.ag.core.TxnUtils.CommonsUtils;
 import com.securepays.ag.core.TxnUtils.MongoDbUtils;
 import com.securepays.ag.core.TxnUtils.OtherAPIsUtils;
 import com.securepays.ag.pgcommons.enums.SubStatus;
@@ -46,6 +47,16 @@ public class CancelPaymentController {
 	@PostMapping("/cancel")
 	public ResponseEntity<Object> cancelTransaction(@RequestBody PayloadWrapper cancelRequest,
 			HttpServletRequest request) {
+		try {
+			String ip = CommonsUtils.getRequestIp(request);
+			String userAgent = CommonsUtils.getRequestUserAgent(request);
+			logger.info("Client IP Address: " + (ip != null ? ip : "Unknown"));
+			logger.info("User-Agent: " + (userAgent != null ? userAgent : "Unknown"));
+
+		} catch (Exception e) {
+
+		}
+		
 		try {
 			String meId = cancelRequest.meId;
 			String agRef = cancelRequest.txnRef;

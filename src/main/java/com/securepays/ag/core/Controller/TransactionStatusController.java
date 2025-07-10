@@ -20,6 +20,7 @@ import com.securepays.ag.core.Bean.CustomerDetails;
 import com.securepays.ag.core.Bean.OtherDetails;
 import com.securepays.ag.core.Bean.TransactionStatusResponseBean;
 import com.securepays.ag.core.Bean.TxnResponse;
+import com.securepays.ag.core.TxnUtils.CommonsUtils;
 import com.securepays.ag.core.TxnUtils.Validations;
 import com.securepays.ag.daoservice.DaoServiceInternal;
 import com.securepays.ag.pgcommons.enums.RequestStatus;
@@ -32,7 +33,7 @@ import com.securepays.ag.pgcommons.spi.persistence.DAOFilterType;
 import com.securepays.ag.pgcommons.spi.persistence.KVR;
 import com.securepays.ag.pgcommons.utils.CommonUtils;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 
 @RestController
 @RequestMapping("/api/v1/payments")
@@ -59,17 +60,15 @@ public class TransactionStatusController {
 	public CompletableFuture<ResponseEntity<?>> checkStatus(@RequestBody StstusRequestBean statusRequest,
 			HttpServletRequest request, @RequestHeader(value = "Authorization", required = false) String authorization,
 			@RequestHeader(value = "X-IP", required = false) String ip) throws ClassNotFoundException {
-
 		try {
+			String requesterIp = CommonsUtils.getRequestIp(request);
+			String userAgent = CommonsUtils.getRequestUserAgent(request);
+			logger.info("Client IP Address: " + (requesterIp != null ? requesterIp : "Unknown"));
+			logger.info("User-Agent: " + (userAgent != null ? userAgent : "Unknown"));
 
-			String requestrIP = CommonUtils.showIPData(request);
-			String header = request.getHeader("User-Agent");
-			MDC.put("user_ip", requestrIP);
-			MDC.put("user_agent", header);
-		} catch (Exception es) {
-			es.getMessage();
+		} catch (Exception e) {
+
 		}
-
 		List<String> missingHeaders = Validations.validateHeadersForStatus(authorization, ip);
 
 		if (!missingHeaders.isEmpty()) {

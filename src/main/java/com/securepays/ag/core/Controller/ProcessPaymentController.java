@@ -25,6 +25,7 @@ import com.securepays.ag.core.Bean.PaymentBoxBean;
 import com.securepays.ag.core.Bean.ProcessPaymentBean;
 import com.securepays.ag.core.Bean.TransactionResponseBean;
 import com.securepays.ag.core.TxnUtils.AESGCMEncryptor;
+import com.securepays.ag.core.TxnUtils.CommonsUtils;
 import com.securepays.ag.core.TxnUtils.MerchantTxnUtilities;
 import com.securepays.ag.core.TxnUtils.MongoDbUtils;
 import com.securepays.ag.core.TxnUtils.OtherAPIsUtils;
@@ -87,6 +88,16 @@ public class ProcessPaymentController {
 	@PostMapping("/checkPay")
 	public CompletableFuture<ResponseEntity<Object>> checkPayment(@RequestParam String token,
 			HttpServletRequest request) {
+
+		try {
+			String ip = CommonsUtils.getRequestIp(request);
+			String userAgent = CommonsUtils.getRequestUserAgent(request);
+			logger.info("Client IP Address: " + (ip != null ? ip : "Unknown"));
+			logger.info("User-Agent: " + (userAgent != null ? userAgent : "Unknown"));
+
+		} catch (Exception e) {
+
+		}
 		logger.info("checkPayment called .......");
 		if (token == null || token.isBlank()) {
 			return CompletableFuture.completedFuture(buildErrorResponse("Invalid or missing transaction token"));

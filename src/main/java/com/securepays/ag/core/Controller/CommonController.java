@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.google.gson.JsonObject;
+import com.securepays.ag.core.TxnUtils.CommonsUtils;
 import com.securepays.ag.core.TxnUtils.MongoDbUtils;
 import com.securepays.ag.core.TxnUtils.PricingUtils;
 import com.securepays.ag.core.TxnUtils.TransactionValidator;
@@ -41,7 +42,7 @@ public class CommonController {
 	private final MongoDbUtils mongoDbUtils;
 	private final PricingUtils pricingUtils;
 
-	public CommonController(MongoDbUtils mongoDbUtils,PricingUtils pricingUtils) {
+	public CommonController(MongoDbUtils mongoDbUtils, PricingUtils pricingUtils) {
 		this.mongoDbUtils = mongoDbUtils;
 		this.pricingUtils = pricingUtils;
 	}
@@ -59,8 +60,8 @@ public class CommonController {
 	public record SurchargeRequest(String meid, String txnRef, BigDecimal amount) {
 	}
 
-	public record SurchargeResponse(String meid, String txnRef, BigDecimal amount, BigDecimal fee,BigDecimal surchargeAmount,BigDecimal tax,
-			BigDecimal totalAmount) {
+	public record SurchargeResponse(String meid, String txnRef, BigDecimal amount, BigDecimal fee,
+			BigDecimal surchargeAmount, BigDecimal tax, BigDecimal totalAmount) {
 	}
 
 	public record ErrorResponse(String status, String message) {
@@ -233,22 +234,21 @@ public class CommonController {
 		return ResponseEntity.ok(new UpiValidationResponse(isValid, message));
 	}
 
-	
 	/**
 	 * @param request
 	 * @return
 	 */
 	private ErrorResponse validateRequest(SurchargeRequest request) {
-	    if (isNullOrBlank(request.meid())) {
-	        return new ErrorResponse(Status.FAILURE, "Missing meid");
-	    }
-	    if (isNullOrBlank(request.txnRef())) {
-	        return new ErrorResponse(Status.FAILURE, "Missing txnRef");
-	    }
-	    if (request.amount() == null || request.amount().compareTo(BigDecimal.ZERO) <= 0) {
-	        return new ErrorResponse(Status.FAILURE, "Invalid amount");
-	    }
-	    return null;
+		if (isNullOrBlank(request.meid())) {
+			return new ErrorResponse(Status.FAILURE, "Missing meid");
+		}
+		if (isNullOrBlank(request.txnRef())) {
+			return new ErrorResponse(Status.FAILURE, "Missing txnRef");
+		}
+		if (request.amount() == null || request.amount().compareTo(BigDecimal.ZERO) <= 0) {
+			return new ErrorResponse(Status.FAILURE, "Invalid amount");
+		}
+		return null;
 	}
 
 	/**
@@ -256,9 +256,9 @@ public class CommonController {
 	 * @return
 	 */
 	private boolean isNullOrBlank(String value) {
-	    return value == null || value.isBlank();
+		return value == null || value.isBlank();
 	}
-	
+
 	/**
 	 * @param code
 	 * @return
@@ -282,4 +282,5 @@ public class CommonController {
 		default -> "UNKNOWN";
 		};
 	}
+
 }

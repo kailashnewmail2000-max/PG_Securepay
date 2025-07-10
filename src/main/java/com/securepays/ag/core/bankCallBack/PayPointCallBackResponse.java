@@ -17,6 +17,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.securepays.ag.core.TxnUtils.CommonsUtils;
 import com.securepays.ag.core.TxnUtils.MongoDbUtils;
 import com.securepays.ag.core.webhookConfig.TransactionWebhookSender;
 import com.securepays.ag.pgcommons.enums.SubStatus;
@@ -55,6 +56,16 @@ public class PayPointCallBackResponse {
 			HttpSession session, final RedirectAttributes redirectAttributes) {
 
 		LOGGER.info("payPointUPIResponse:::payPointUPIResponse:::START");
+		
+		try {
+			String ip = CommonsUtils.getRequestIp(request);
+			String userAgent = CommonsUtils.getRequestUserAgent(request);
+			LOGGER.info("Client IP Address: " + (ip != null ? ip : "Unknown"));
+			LOGGER.info("User-Agent: " + (userAgent != null ? userAgent : "Unknown"));
+
+		} catch (Exception e) {
+			
+		}
 
 		BufferedReader in = null;
 		StringBuilder callBackResponse = new StringBuilder();

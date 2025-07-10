@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.securepays.ag.core.Bean.TransactionRequestBean;
 import com.securepays.ag.core.Bean.TransactionResponseBean;
 import com.securepays.ag.core.TxnUtils.AESGCMEncryptor;
+import com.securepays.ag.core.TxnUtils.CommonsUtils;
 import com.securepays.ag.core.TxnUtils.MerchantTxnUtilities;
 import com.securepays.ag.core.TxnUtils.MongoDbUtils;
 import com.securepays.ag.core.TxnUtils.OtherAPIsUtils;
@@ -42,7 +43,8 @@ import com.securepays.ag.pgcommons.persistence.entity.Transactions;
 import com.securepays.ag.pgcommons.persistence.entity.Users;
 import com.securepays.ag.pgcommons.utils.CommonUtils;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
+
 /**
  * @author Avinash Kushwaha
  */
@@ -103,17 +105,19 @@ public class CreateOrderController {
 			@RequestHeader(value = "X-token", required = false) String token) {
 
 		logger.info("creaet Request call..");
+		String requestIP =null;
+		try {
+			requestIP = CommonsUtils.getRequestIp(request);
+			String userAgent = CommonsUtils.getRequestUserAgent(request);
+			logger.info("Client IP Address: " + (requestIP != null ? requestIP : "Unknown"));
+			logger.info("User-Agent: " + (userAgent != null ? userAgent : "Unknown"));
+
+		} catch (Exception e) {
+
+		}
 
 		try {
-			String requestIP = "";
-			try {
-				requestIP = CommonUtils.showIPData(request);
-				String userAgent = request.getHeader("User-Agent");
-
-				MDC.put("user_ip", requestIP);
-				MDC.put("user_agent", userAgent);
-			} catch (Exception e) {
-			}
+			
 
 			List<String> missingHeaders = Validations.validateHeaders(authorization, ip, domain, channel, fingerprint,
 					token);

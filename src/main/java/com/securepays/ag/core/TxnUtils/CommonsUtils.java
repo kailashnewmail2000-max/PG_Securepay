@@ -21,8 +21,12 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.securepays.ag.pgcommons.persistence.entity.Transactions;
 
+import jakarta.servlet.http.HttpServletRequest;
+
 public class CommonsUtils {
 	private static final String ALGORITHM = "AES/ECB/PKCS5Padding";
+
+	private static final String unknown = "unknown";
 
 	/**
 	 * @param transactions
@@ -63,7 +67,7 @@ public class CommonsUtils {
 			appendIfPresent(concatenatedString, qrObject, "type");
 			appendIfPresent(concatenatedString, qrObject, "remark");
 			appendIfPresent(concatenatedString, qrObject, "minAmount");
-			appendIfPresent(concatenatedString, qrObject, "receipt"); 
+			appendIfPresent(concatenatedString, qrObject, "receipt");
 			appendIfPresent(concatenatedString, qrObject, "param1");
 			appendIfPresent(concatenatedString, qrObject, "param2");
 			appendIfPresent(concatenatedString, qrObject, "param3");
@@ -208,55 +212,115 @@ public class CommonsUtils {
 			return null;
 		}
 	}
-	
-	
-	   /**
+
+	/**
 	 * @param str
 	 * @return
 	 */
 	public static boolean isNullOrEmpty(String str) {
-	        return str == null || str.trim().isEmpty();
-	    }
+		return str == null || str.trim().isEmpty();
+	}
 
-
-	
-	  /**
+	/**
 	 * @param jsonString
 	 * @return
 	 */
-		public static Map<String, String> parseJson(String jsonString) {
-			Map<String, String> resultMap = new HashMap<>();
+	public static Map<String, String> parseJson(String jsonString) {
+		Map<String, String> resultMap = new HashMap<>();
 
-			try {
-				ObjectMapper objectMapper = new ObjectMapper();
-				JsonNode rootNode = objectMapper.readTree(jsonString);
+		try {
+			ObjectMapper objectMapper = new ObjectMapper();
+			JsonNode rootNode = objectMapper.readTree(jsonString);
 
-				Iterator<Map.Entry<String, JsonNode>> fields = rootNode.fields();
-				while (fields.hasNext()) {
-					Map.Entry<String, JsonNode> field = fields.next();
-					String key = field.getKey();
-					JsonNode valueNode = field.getValue();
+			Iterator<Map.Entry<String, JsonNode>> fields = rootNode.fields();
+			while (fields.hasNext()) {
+				Map.Entry<String, JsonNode> field = fields.next();
+				String key = field.getKey();
+				JsonNode valueNode = field.getValue();
 
-					String value = null;
-					if (valueNode.isNull()) {
-						value = "null";
-					} else if (valueNode.isArray()) {
-						value = valueNode.toString();
-					} else if (valueNode.isTextual()) {
-						value = valueNode.asText();
-					}
-
-					if (value == null || value.trim().isEmpty()) {
-						resultMap.put(key, "null or empty");
-					} else {
-						resultMap.put(key, value);
-					}
+				String value = null;
+				if (valueNode.isNull()) {
+					value = "null";
+				} else if (valueNode.isArray()) {
+					value = valueNode.toString();
+				} else if (valueNode.isTextual()) {
+					value = valueNode.asText();
 				}
 
-			} catch (IOException e) {
-				resultMap.put("error", "Error parsing JSON: " + e.getMessage());
+				if (value == null || value.trim().isEmpty()) {
+					resultMap.put(key, "null or empty");
+				} else {
+					resultMap.put(key, value);
+				}
 			}
 
-			return resultMap;
+		} catch (IOException e) {
+			resultMap.put("error", "Error parsing JSON: " + e.getMessage());
 		}
+
+		return resultMap;
+	}
+
+	/**
+	 * @param request
+	 * @return
+	 */
+	public static String getRequestIp(HttpServletRequest request) {
+		return request != null ? showIPData(request) : "unknown-ip";
+	}
+
+	/**
+	 * @param request
+	 * @return
+	 */
+	public static String getRequestUserAgent(HttpServletRequest request) {
+		return request != null ? request.getHeader("User-Agent") : "unknown-agent";
+	}
+
+	/**
+	 * @param request
+	 * @return
+	 */
+	private static String showIPData(HttpServletRequest request) {
+		String ip = request.getHeader("client-ip");
+		if (ip == null || ip.length() == 0 || unknown.equalsIgnoreCase(ip)) {
+			ip = request.getHeader("X-Forwarded-For");
+		}
+		if (ip == null || ip.length() == 0 || unknown.equalsIgnoreCase(ip)) {
+			ip = request.getHeader("Proxy-Client-IP");
+		}
+		if (ip == null || ip.length() == 0 || unknown.equalsIgnoreCase(ip)) {
+			ip = request.getHeader("WL-Proxy-Client-IP");
+		}
+		if (ip == null || ip.length() == 0 || unknown.equalsIgnoreCase(ip)) {
+			ip = request.getHeader("HTTP_X_FORWARDED_FOR");
+		}
+		if (ip == null || ip.length() == 0 || unknown.equalsIgnoreCase(ip)) {
+			ip = request.getHeader("HTTP_X_FORWARDED");
+		}
+		if (ip == null || ip.length() == 0 || unknown.equalsIgnoreCase(ip)) {
+			ip = request.getHeader("HTTP_X_CLUSTER_CLIENT_IP");
+		}
+		if (ip == null || ip.length() == 0 || unknown.equalsIgnoreCase(ip)) {
+			ip = request.getHeader("HTTP_CLIENT_IP");
+		}
+		if (ip == null || ip.length() == 0 || unknown.equalsIgnoreCase(ip)) {
+			ip = request.getHeader("HTTP_FORWARDED_FOR");
+		}
+		if (ip == null || ip.length() == 0 || unknown.equalsIgnoreCase(ip)) {
+			ip = request.getHeader("HTTP_FORWARDED");
+		}
+		if (ip == null || ip.length() == 0 || unknown.equalsIgnoreCase(ip)) {
+			ip = request.getHeader("HTTP_VIA");
+		}
+		if (ip == null || ip.length() == 0 || unknown.equalsIgnoreCase(ip)) {
+			ip = request.getHeader("REMOTE_ADDR");
+		}
+		if (ip == null || ip.length() == 0 || unknown.equalsIgnoreCase(ip)) {
+			ip = request.getRemoteAddr();
+		}
+
+		return ip;
+	}
+
 }

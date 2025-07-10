@@ -1,5 +1,7 @@
 package com.securepays.ag.core.Controller;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -10,6 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.securepays.ag.core.JWTUtils.IJWTInfo;
 import com.securepays.ag.core.JWTUtils.IJWTResponse;
 import com.securepays.ag.core.JWTUtils.JWTAuthService;
+import com.securepays.ag.core.TxnUtils.CommonsUtils;
 import com.securepays.ag.daoservice.DaoServiceInternal;
 import com.securepays.ag.pgcommons.persistence.entity.Users;
 import com.securepays.ag.pgcommons.spi.persistence.DAOFilter;
@@ -18,11 +21,12 @@ import com.securepays.ag.pgcommons.spi.persistence.KVR;
 
 import io.jsonwebtoken.Claims;
 import io.swagger.v3.oas.annotations.Operation;
+import jakarta.servlet.http.HttpServletRequest;
 
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
-
+	private static final Logger LOGGER = LoggerFactory.getLogger(AuthController.class);
 	private final DaoServiceInternal daoServiceInternal;
 
 	public AuthController(DaoServiceInternal daoServiceInternal) {
@@ -31,7 +35,17 @@ public class AuthController {
 
 	@Operation(summary = "Generate JWT token", description = "Public API - does not require authentication")
 	@PostMapping("/generatetoken")
-	public ResponseEntity<?> generateJWTToken(@RequestBody IJWTInfo iJwtInfo) {
+	public ResponseEntity<?> generateJWTToken(@RequestBody IJWTInfo iJwtInfo, HttpServletRequest request) {
+
+		try {
+			String ip = CommonsUtils.getRequestIp(request);
+			String userAgent = CommonsUtils.getRequestUserAgent(request);
+			LOGGER.info("Client IP Address: " + (ip != null ? ip : "Unknown"));
+			LOGGER.info("User-Agent: " + (userAgent != null ? userAgent : "Unknown"));
+
+		} catch (Exception e) {
+
+		}
 		try {
 
 			if (iJwtInfo.getUser_id() == null || iJwtInfo.getUser_id().isBlank()) {

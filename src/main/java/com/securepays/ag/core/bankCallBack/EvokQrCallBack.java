@@ -54,6 +54,15 @@ public class EvokQrCallBack {
 			HttpServletResponse response, HttpSession session) {
 
 		LOGGER.info("EvokQrCallBack:::START");
+		try {
+			String ip = CommonsUtils.getRequestIp(request);
+			String userAgent = CommonsUtils.getRequestUserAgent(request);
+			LOGGER.info("Client IP Address: " + (ip != null ? ip : "Unknown"));
+			LOGGER.info("User-Agent: " + (userAgent != null ? userAgent : "Unknown"));
+
+		} catch (Exception e) {
+			
+		}
 
 		var res = new HashMap<String, String>();
 		StringBuilder callBackResponse = new StringBuilder();

@@ -7,6 +7,10 @@ import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.Map;
 
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.HttpSession;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,10 +28,6 @@ import com.securepays.ag.pgcommons.enums.TransactionStatus;
 import com.securepays.ag.pgcommons.persistence.entity.Transaction_Request;
 import com.securepays.ag.pgcommons.persistence.entity.Transaction_Status;
 import com.securepays.ag.pgcommons.persistence.entity.Transactions;
-
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
 
 @Controller
 @RequestMapping("/transactions/v1")
@@ -48,37 +48,31 @@ public class EvokQrCallBack {
 	@Autowired
 	private TransactionWebhookSender transactionWebhookSender;
 
-	@RequestMapping(value = "/timePayUPIResponse", method = { RequestMethod.GET,
-			RequestMethod.POST }, headers = "Accept=application/json")
-	public ResponseEntity<Map<String, String>> callBackResponse(HttpServletRequest request,
-			HttpServletResponse response, HttpSession session) {
+	@RequestMapping(value = "/timePayUPIResponse", method = { RequestMethod.GET, RequestMethod.POST })
+	public ResponseEntity<?> callBackResponse(HttpServletRequest request, HttpServletResponse response,
+			HttpSession session) {
 
-		LOGGER.info("EvokQrCallBack:::START");
-		try {
-			String ip = CommonsUtils.getRequestIp(request);
-			String userAgent = CommonsUtils.getRequestUserAgent(request);
-			LOGGER.info("Client IP Address: " + (ip != null ? ip : "Unknown"));
-			LOGGER.info("User-Agent: " + (userAgent != null ? userAgent : "Unknown"));
+		LOGGER.info("payPointUPIResponse:::payPointUPIResponse:::START");
 
-		} catch (Exception e) {
-			
-		}
+		// Log client information
+		logClientInfo(request, LOGGER);
 
-		var res = new HashMap<String, String>();
-		StringBuilder callBackResponse = new StringBuilder();
+		String callBackResponse = readRequestPayload(request);
+		Map<String, String> resNew = new HashMap<>();
 
-		// Read the callback response
-		if (!readCallbackResponse(request, callBackResponse)) {
-			res.put("status", "FAIL");
-			res.put("message", "Error processing the callback.");
-			return new ResponseEntity<>(res, HttpStatus.INTERNAL_SERVER_ERROR);
-		}
+		if (callBackResponse == null || callBackResponse.isEmpty()) {
+			String message = (callBackResponse == null) ? "Error processing the callback." : "Empty callback response.";
 
-		if (callBackResponse.length() == 0) {
-			res.put("status", "FAIL");
-			res.put("message", "Empty callback response.");
-			LOGGER.warn("Callback response is empty: " + res);
-			return new ResponseEntity<>(res, HttpStatus.BAD_REQUEST);
+			HttpStatus status = (callBackResponse == null) ? HttpStatus.INTERNAL_SERVER_ERROR : HttpStatus.BAD_REQUEST;
+
+			resNew.put("status", "FAIL");
+			resNew.put("message", message);
+
+			if (callBackResponse != null && callBackResponse.isEmpty()) {
+				LOGGER.warn("Callback response is empty");
+			}
+
+			return ResponseEntity.status(status).body(resNew);
 		}
 
 		try {
@@ -113,20 +107,30 @@ public class EvokQrCallBack {
 
 	/**
 	 * @param request
-	 * @param callBackResponse
 	 * @return
 	 */
-	private boolean readCallbackResponse(HttpServletRequest request, StringBuilder callBackResponse) {
-		try (var reader = new BufferedReader(new InputStreamReader(request.getInputStream()))) {
+	private String readRequestPayload(HttpServletRequest request) {
+		try (BufferedReader reader = new BufferedReader(new InputStreamReader(request.getInputStream()))) {
+			StringBuilder payload = new StringBuilder();
 			String line;
 			while ((line = reader.readLine()) != null) {
-				callBackResponse.append(line);
+				payload.append(line);
 			}
-			return true;
+			return payload.toString();
 		} catch (IOException e) {
-			LOGGER.error("Error reading callback response: {}", e.getMessage());
-			return false;
+			return null;
 		}
+	}
+
+	/**
+	 * @param request
+	 * @param logger
+	 */
+	private void logClientInfo(HttpServletRequest request, Logger logger) {
+		String ip = CommonsUtils.getRequestIp(request);
+		String userAgent = CommonsUtils.getRequestUserAgent(request);
+		logger.info("Client IP: {}", ip != null ? ip : "Unknown");
+		logger.info("User-Agent: {}", userAgent != null ? userAgent : "Unknown");
 	}
 
 	/**

@@ -46,7 +46,7 @@ public class PayPointStatusCheckJob {
 		this.taskExecutor = taskExecutor;
 	}
 
-	@Scheduled(fixedRate = 5000)
+	//@Scheduled(fixedRate = 5000)
 	public void checkPayPointStatus() {
 		log.info("✅ Scheduled job started: checkPayPointStatus");
 

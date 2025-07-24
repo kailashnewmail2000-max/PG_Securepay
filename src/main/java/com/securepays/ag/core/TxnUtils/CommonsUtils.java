@@ -14,14 +14,13 @@ import java.util.regex.Pattern;
 
 import javax.crypto.Cipher;
 import javax.crypto.spec.SecretKeySpec;
+import javax.servlet.http.HttpServletRequest;
 
 import org.json.JSONObject;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.securepays.ag.pgcommons.persistence.entity.Transactions;
-
-import jakarta.servlet.http.HttpServletRequest;
 
 public class CommonsUtils {
 	private static final String ALGORITHM = "AES/ECB/PKCS5Padding";

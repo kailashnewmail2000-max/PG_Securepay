@@ -4,9 +4,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
+import javax.servlet.http.HttpServletRequest;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.slf4j.MDC;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.scheduling.annotation.Async;
@@ -31,9 +32,6 @@ import com.securepays.ag.pgcommons.persistence.entity.Users;
 import com.securepays.ag.pgcommons.spi.persistence.DAOFilter;
 import com.securepays.ag.pgcommons.spi.persistence.DAOFilterType;
 import com.securepays.ag.pgcommons.spi.persistence.KVR;
-import com.securepays.ag.pgcommons.utils.CommonUtils;
-
-import jakarta.servlet.http.HttpServletRequest;
 
 @RestController
 @RequestMapping("/api/v1/payments")

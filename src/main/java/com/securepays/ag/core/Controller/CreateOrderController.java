@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
+import javax.servlet.http.HttpServletRequest;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
@@ -41,9 +43,6 @@ import com.securepays.ag.pgcommons.persistence.entity.Transaction_Request;
 import com.securepays.ag.pgcommons.persistence.entity.Transaction_Status;
 import com.securepays.ag.pgcommons.persistence.entity.Transactions;
 import com.securepays.ag.pgcommons.persistence.entity.Users;
-import com.securepays.ag.pgcommons.utils.CommonUtils;
-
-import jakarta.servlet.http.HttpServletRequest;
 
 /**
  * @author Avinash Kushwaha

@@ -84,7 +84,7 @@ public class EvokQrPaymentController implements BankPaymentHandler {
 
 				Map<String, String> responseMap = CommonsUtils.parseJson(decryptResponse);
 
-				String intentUrl = Optional.ofNullable(responseMap.get("responseMap")).orElse(null);
+				String intentUrl = Optional.ofNullable(responseMap.get("qrString")).orElse(null);
 
 				if (intentUrl == null) {
 

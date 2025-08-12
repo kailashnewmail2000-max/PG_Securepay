@@ -8,6 +8,7 @@ import java.util.Optional;
 import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
 
 import com.securepays.ag.core.TxnUtils.CommonsUtils;
 import com.securepays.ag.core.TxnUtils.GenericPaymentResponseWithPayment;
@@ -26,6 +27,7 @@ import com.securepays.ag.pgcommons.persistence.entity.Transactions;
 /**
  * @author Avinash Kushwaha
  */
+@Component
 public class EvokQrPaymentController implements BankPaymentHandler {
 
 	private static final Logger logger = LoggerFactory.getLogger(EvokQrPaymentController.class);

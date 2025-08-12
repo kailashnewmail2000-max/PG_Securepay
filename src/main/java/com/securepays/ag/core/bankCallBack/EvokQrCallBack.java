@@ -52,7 +52,7 @@ public class EvokQrCallBack {
 	public ResponseEntity<?> callBackResponse(HttpServletRequest request, HttpServletResponse response,
 			HttpSession session) {
 
-		LOGGER.info("payPointUPIResponse:::payPointUPIResponse:::START");
+		LOGGER.info("EvokQrCallBack:::EvokQrCallBack:::START");
 
 		// Log client information
 		logClientInfo(request, LOGGER);

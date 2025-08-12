@@ -56,12 +56,12 @@ public class EvokQrPaymentController implements BankPaymentHandler {
 
 			Map<String, String> headers = Map.of("cid", merchantPgMcc.getApi_key());
 
-			logger.info("PaypointBankController Header  ::: " + headers.toString());
+			logger.info("EvokQrPaymentController Header  ::: " + headers.toString());
 			String postingUrl = paymentGateway.getPosting_url() + "/evok/qr/v1/dqr";
 
 			String plainRequest = generateQrRequest(txnRequest, transactions, merchantPgMcc);
 
-			logger.info("PaypointBankController Request  ::: " + plainRequest);
+			logger.info("EvokQrPaymentController Request  ::: " + plainRequest);
 
 			mongoDbUtils.insertTransactionResponse(transactions, plainRequest, "I");
 

@@ -91,7 +91,7 @@ public class EvokQrCallBack {
 
 			var transactionStatus = mongoDbUtils.getTransactionStatus(txnRequest.getMe_id(), txnRef);
 
-			if (isTransactionNotYetFinalized(transactionStatus)) {
+			if (!isTransactionNotYetFinalized(transactionStatus)) {
 				return createSuccessResponse("Callback processed successfully.");
 			}
 

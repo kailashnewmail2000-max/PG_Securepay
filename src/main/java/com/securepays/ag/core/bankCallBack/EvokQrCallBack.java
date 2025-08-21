@@ -169,7 +169,16 @@ public class EvokQrCallBack {
 					"Response received from Bank", utrNumber);
 
 			transactionWebhookSender.sendWebhook(transactions, transactionStatus);
-		} else {
+		} else if ("FAILURE".equalsIgnoreCase(resultStatus)) {
+
+			mongoDbUtils.updateTransactionStatus(pgRef, txnRequest, TransactionStatus.Failed.toString(),
+					SubStatus.SALE_REQUEST_FAILED.getSubStatusValue(), transactionStatus, "Response received from Bank",
+					utrNumber);
+
+			transactionWebhookSender.sendWebhook(transactions, transactionStatus);
+
+		}
+		else {
 			LOGGER.info("Amount mismatch for transaction: {}", txnRequest.getAg_ref());
 			mongoDbUtils.updateTransactionStatus(pgRef, txnRequest, TransactionStatus.Failed.toString(),
 					SubStatus.AMOUNT_MISMATCH.getSubStatusValue(), transactionStatus, "Response received from Bank",

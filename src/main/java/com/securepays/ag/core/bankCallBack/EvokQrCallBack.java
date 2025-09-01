@@ -23,11 +23,13 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import com.securepays.ag.core.TxnUtils.CommonsUtils;
 import com.securepays.ag.core.TxnUtils.MongoDbUtils;
 import com.securepays.ag.core.webhookConfig.TransactionWebhookSender;
+import com.securepays.ag.daoservice.DaoServiceInternal;
 import com.securepays.ag.pgcommons.enums.SubStatus;
 import com.securepays.ag.pgcommons.enums.TransactionStatus;
 import com.securepays.ag.pgcommons.persistence.entity.Transaction_Request;
 import com.securepays.ag.pgcommons.persistence.entity.Transaction_Status;
 import com.securepays.ag.pgcommons.persistence.entity.Transactions;
+import com.securepays.ag.pgcommons.persistence.entityService.Transaction_RequestService;
 
 @Controller
 @RequestMapping("/transactions/v1")
@@ -44,6 +46,12 @@ public class EvokQrCallBack {
 	public EvokQrCallBack(MongoDbUtils mongoDbUtils) {
 		this.mongoDbUtils = mongoDbUtils;
 	}
+
+	@Autowired
+	private Transaction_RequestService transactionRequestService;
+
+	@Autowired
+	private DaoServiceInternal daoServiceInternal;
 
 	@Autowired
 	private TransactionWebhookSender transactionWebhookSender;
@@ -158,27 +166,34 @@ public class EvokQrCallBack {
 		var amount = responseMap.get("amount");
 		var utrNumber = responseMap.get("rrn");
 		var resultStatus = responseMap.get("status");
-
+		var custName = responseMap.get("customerName");
+		var custUpiId = responseMap.get("customer_vpa");
 		var transAmount = new BigDecimal(amount);
 		var tranAmountDb = transactions.getAmount().add(transactions.getSurcharge());
 
-		if (transAmount.compareTo(tranAmountDb) == 0 && "SUCCESS".equalsIgnoreCase(resultStatus)
-				&& !utrNumber.trim().isEmpty()) {
-			mongoDbUtils.updateTransactionStatus(pgRef, txnRequest, TransactionStatus.Successful.toString(),
-					SubStatus.SALE_REQUEST_PROCESSED.getSubStatusValue(), transactionStatus,
-					"Response received from Bank", utrNumber);
+		if (custName != null && custUpiId != null) {
 
-			transactionWebhookSender.sendWebhook(transactions, transactionStatus);
-		} else if ("FAILURE".equalsIgnoreCase(resultStatus)) {
+			txnRequest.setCust_name(custName);
+			txnRequest.setPayment_instrument(custUpiId);
 
-			mongoDbUtils.updateTransactionStatus(pgRef, txnRequest, TransactionStatus.Failed.toString(),
-					SubStatus.SALE_REQUEST_FAILED.getSubStatusValue(), transactionStatus, "Response received from Bank",
-					utrNumber);
-
-			transactionWebhookSender.sendWebhook(transactions, transactionStatus);
+			daoServiceInternal.update(transactionRequestService, txnRequest.getId(), txnRequest, getShortIdentifier(),"core");
 
 		}
-		else {
+
+		if (transAmount.compareTo(tranAmountDb) == 0) {
+
+			if ("SUCCESS".equalsIgnoreCase(resultStatus) && !utrNumber.trim().isEmpty()) {
+
+				mongoDbUtils.updateTransactionStatus(pgRef, txnRequest, TransactionStatus.Successful.toString(),
+						SubStatus.SALE_REQUEST_PROCESSED.getSubStatusValue(), transactionStatus,
+						"Response received from Bank", utrNumber);
+
+				transactionWebhookSender.sendWebhook(transactions, transactionStatus);
+			} else {
+
+				LOGGER.info("EvokQrCallBack  Transaction are Pending :: " + txnRequest.getAg_ref());
+			}
+		} else {
 			LOGGER.info("Amount mismatch for transaction: {}", txnRequest.getAg_ref());
 			mongoDbUtils.updateTransactionStatus(pgRef, txnRequest, TransactionStatus.Failed.toString(),
 					SubStatus.AMOUNT_MISMATCH.getSubStatusValue(), transactionStatus, "Response received from Bank",

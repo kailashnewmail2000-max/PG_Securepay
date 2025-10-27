@@ -44,6 +44,7 @@ public class CommonsUtils {
 
 		BigDecimal total = amount.add(surcharge);
 		return total.toPlainString();
+		
 	}
 
 	/**

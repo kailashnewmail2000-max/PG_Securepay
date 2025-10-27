@@ -37,7 +37,8 @@ public class AsyncConfig implements AsyncConfigurer {
         executor.setQueueCapacity(1000);
         executor.setThreadFactory(threadFactory);
         executor.setWaitForTasksToCompleteOnShutdown(true);
-        executor.setAwaitTerminationSeconds(16 * 60);
+        executor.setAwaitTerminationSeconds(16
+        		* 60);
         executor.setRejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy());
 
         executor.setTaskDecorator(runnable -> {

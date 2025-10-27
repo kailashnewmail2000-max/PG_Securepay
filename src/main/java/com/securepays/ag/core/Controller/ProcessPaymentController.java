@@ -11,11 +11,13 @@ import java.util.concurrent.TimeUnit;
 
 import javax.servlet.http.HttpServletRequest;
 
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.scheduling.annotation.Async;
+import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -50,6 +52,7 @@ import com.securepays.ag.pgcommons.persistence.entity.Transaction_Status;
 import com.securepays.ag.pgcommons.persistence.entity.Transactions;
 import com.securepays.ag.pgcommons.utils.PayGateCryptoUtils;
 
+@CrossOrigin(value = "*")
 @RestController
 @RequestMapping("/api/v1/payments")
 public class ProcessPaymentController {
@@ -114,6 +117,7 @@ public class ProcessPaymentController {
 	 */
 	private ResponseEntity<Object> processPaymentCheck(String token) {
 		try {
+			//String value = URLDecoder.decode(token, StandardCharsets.UTF_8); 
 			String agRef = AESGCMEncryptor.decrypt(token);
 			if (agRef == null || agRef.isBlank()) {
 				return buildErrorResponse("Invalid or missing transaction token");

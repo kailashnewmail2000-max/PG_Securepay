@@ -2,8 +2,11 @@ package com.securepays.ag.core.Controller;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
 import javax.servlet.http.HttpServletRequest;
@@ -13,12 +16,14 @@ import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
 import org.springframework.http.ResponseEntity;
 import org.springframework.scheduling.annotation.Async;
+import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.securepays.ag.core.Bean.TransactionRequestBean;
 import com.securepays.ag.core.Bean.TransactionResponseBean;
 import com.securepays.ag.core.TxnUtils.AESGCMEncryptor;
@@ -47,6 +52,7 @@ import com.securepays.ag.pgcommons.persistence.entity.Users;
 /**
  * @author Avinash Kushwaha
  */
+@CrossOrigin(value = "*")
 @RestController
 @RequestMapping("/api/v1/payments")
 public class CreateOrderController {
@@ -63,6 +69,8 @@ public class CreateOrderController {
 	private final MongoDbUtils mongoDbUtils;
 	private final PricingUtils pricingUtils;
 	private final PaymentUtils paymentUtils;
+
+	private final ObjectMapper mapper = new ObjectMapper();
 
 	/**
 	 * @param merchantTxnUtilities
@@ -103,8 +111,8 @@ public class CreateOrderController {
 			@RequestHeader(value = "X-Browser-Fingerprint", required = false) String fingerprint,
 			@RequestHeader(value = "X-token", required = false) String token) {
 
-		logger.info("creaet Request call..");
-		String requestIP =null;
+		logger.info("create Request call..");
+		String requestIP = null;
 		try {
 			requestIP = CommonsUtils.getRequestIp(request);
 			String userAgent = CommonsUtils.getRequestUserAgent(request);
@@ -116,7 +124,6 @@ public class CreateOrderController {
 		}
 
 		try {
-			
 
 			List<String> missingHeaders = Validations.validateHeaders(authorization, ip, domain, channel, fingerprint,
 					token);
@@ -289,10 +296,10 @@ public class CreateOrderController {
 
 				TransactionInfo txn = new TransactionInfo(txnRequest.getOrder_no(), txnRequest.getAg_ref(),
 						txnRequest.getAmount(),
-						"http://localhost:3000?token=" + AESGCMEncryptor.encrypt(txnRequest.getAg_ref()), "GET");
+						"http://localhost:3000/checkout?token=" + getToken(txnRequest.getAg_ref()).get(), "GET");
 
-				return CompletableFuture
-						.completedFuture(buildSuccessResponse(paymentRequest.getOrderNumber(), txn.toString()));
+				return CompletableFuture.completedFuture(
+						buildSuccessResponse(paymentRequest.getOrderNumber(), mapper.writeValueAsString(txn)));
 
 			}
 			logger.info("Payload => OrderNumber={}, Amount={}, ResponseURL={}, WebhookURL={}",
@@ -305,6 +312,7 @@ public class CreateOrderController {
 		} catch (Exception e) {
 			logger.error("Error processing payment", e);
 			return buildResponse(STATUS_ERROR, e.getMessage());
+
 		} finally {
 			MDC.clear();
 		}
@@ -387,4 +395,24 @@ public class CreateOrderController {
 				orderNumber, "response", response));
 	}
 
+	/**
+	 * @param value
+	 * @return
+	 */
+	public static Optional<String> getToken(String value) {
+		try {
+			if (value == null || value.isBlank()) {
+				logger.warn("Input value is null or blank.");
+				return Optional.empty();
+			}
+
+			String encrypted = AESGCMEncryptor.encrypt(value);
+			String encoded = URLEncoder.encode(encrypted, StandardCharsets.UTF_8);
+
+			return Optional.of(encoded);
+		} catch (Exception e) {
+			logger.warn("Error generating token: " + e.getMessage());
+			return Optional.empty();
+		}
+	}
 }

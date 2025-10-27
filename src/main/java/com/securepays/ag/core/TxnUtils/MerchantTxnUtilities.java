@@ -48,6 +48,7 @@ public class MerchantTxnUtilities {
 	private static final RandomGenerator random = RandomGenerator.getDefault();
 	private static final Set<String> uniqueSet = ConcurrentHashMap.newKeySet();
 	private static final Queue<String> uniqueQueue = new ConcurrentLinkedQueue<>();
+	
 	private final DaoServiceInternal daoServiceInternal;
 	private final Transaction_RequestService transactionRequestService;
 	private final Transaction_StatusService transaction_StatusService;

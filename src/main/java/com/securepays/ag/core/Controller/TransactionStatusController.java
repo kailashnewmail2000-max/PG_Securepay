@@ -11,6 +11,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.scheduling.annotation.Async;
+import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -32,6 +33,7 @@ import com.securepays.ag.pgcommons.persistence.entity.Users;
 import com.securepays.ag.pgcommons.spi.persistence.DAOFilter;
 import com.securepays.ag.pgcommons.spi.persistence.DAOFilterType;
 import com.securepays.ag.pgcommons.spi.persistence.KVR;
+@CrossOrigin(origins = "*")
 
 @RestController
 @RequestMapping("/api/v1/payments")
